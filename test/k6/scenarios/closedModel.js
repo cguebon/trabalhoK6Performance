@@ -1,7 +1,7 @@
 import http from 'k6/http';
 import { check, sleep } from 'k6';
 import { SharedArray } from 'k6/data';
-import { register } from '../helpers/auth.js';
+import { register, login } from '../helpers/auth.js';
 import { generateUser } from '../helpers/generate.js';
 import { orderDuration, orderSuccessRate, totalOrdersCreated, searchDuration } from '../metrics/custom.js';
 
@@ -17,7 +17,10 @@ export function closedModelTest() {
 
   // Geração dinâmica de dados únicos para o novo usuário
   const user = generateUser();
-  const token = register(user.name, user.email, user.password);
+  register(user.name, user.email, user.password);
+
+  // Reaproveitamento: usa as credenciais recém-criadas para obter o token de autenticação
+  const token = login(user.email, user.password);
   if (!token) return;
 
   const authHeaders = { ...headers, Authorization: `Bearer ${token}` };
@@ -46,7 +49,7 @@ export function closedModelTest() {
   // Reaproveitamento do ID do produto retornado pela request anterior
   const items = productsRes.json('items');
   if (!items || items.length === 0) return;
-  const productId = items[0].id;
+  const productId = items[Math.floor(Math.random() * items.length)].id;
 
   sleep(randomBetween(1, 3));
 
@@ -56,9 +59,10 @@ export function closedModelTest() {
     JSON.stringify({ productId, quantity: 1 }),
     { headers: authHeaders }
   );
-  check(cartRes, {
+  const cartOk = check(cartRes, {
     'cart: item adicionado': (r) => r.status === 200 || r.status === 201,
   });
+  if (!cartOk) return;
 
   sleep(randomBetween(1, 2));
 
