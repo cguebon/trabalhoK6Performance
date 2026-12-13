@@ -1,0 +1,10 @@
+[
+  { "q": "notebook", "category": "Computers" },
+  { "q": "mouse", "category": "Peripherals" },
+  { "q": "monitor", "category": "Computers" },
+  { "q": "keyboard", "category": "Peripherals" },
+  { "q": "headset", "category": "Audio" },
+  { "q": "smartphone", "category": "Mobile" },
+  { "q": "tablet", "category": "Mobile" },
+  { "q": "cable", "category": "Accessories" }
+]
